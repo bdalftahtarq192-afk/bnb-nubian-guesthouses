@@ -2,12 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تجربة دفع Pi</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
-body{font-family:Arial;text-align:center;padding:40px 20px;background:#f7f3ea}
-button{background:#6b3fa0;color:#fff;border:0;padding:16px 28px;font-size:20px;border-radius:12px}
+body{font-family:Arial;text-align:center;padding:40px 20px}
+button{background:#6b3fa0;color:#fff;border:0;padding:14px 28px;border-radius:10px;font-size:18px}
 #msg{margin-top:20px;word-break:break-all}
 </style>
 </head>
@@ -19,23 +19,40 @@ button{background:#6b3fa0;color:#fff;border:0;padding:16px 28px;font-size:20px;b
 <script>
 Pi.init({ version: "2.0", sandbox: false });
 const msg = document.getElementById("msg");
+async function postJson(url, data) {
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  return r.json();
+}
 document.getElementById("pay").onclick = async () => {
   try {
     msg.textContent = "جاري تسجيل الدخول...";
-    const auth = await Pi.authenticate(["username", "payments"], function(payment) {
-      msg.textContent = "في دفعة قديمة مش مكتملة: " + payment.identifier;
+    const auth = await Pi.authenticate(["username", "payments"], async function(payment) {
+      msg.textContent = "في دفعة قديمة مش مكتملة، بنكملها...";
+      if (payment.transaction && payment.transaction.txid) {
+        await postJson("/api/complete", { paymentId: payment.identifier, txid: payment.transaction.txid });
+      } else {
+        await postJson("/api/approve", { paymentId: payment.identifier });
+      }
     });
-    msg.textContent = "أهلاً " + auth.user.username + "، جاري فتح الدفع...";
+    msg.textContent = "أهلًا " + auth.user.username;
     Pi.createPayment({
       amount: 0.01,
       memo: "BNB Nubian Guesthouses test payment",
       metadata: { orderId: "test-" + Date.now() }
     }, {
-      onReadyForServerApproval: function(paymentId) {
-        msg.textContent = "وصلنا لمرحلة الموافقة، Payment ID: " + paymentId;
+      onReadyForServerApproval: async function(paymentId) {
+        msg.textContent = "وصلنا لمرحلة الموافقة، بنوافق من السيرفر...";
+        await postJson("/api/approve", { paymentId: paymentId });
+        msg.textContent = "تمت الموافقة، كمل الدفع في المحفظة";
       },
-      onReadyForServerCompletion: function(paymentId, txid) {
-        msg.textContent = "الدفع تم، TXID: " + txid;
+      onReadyForServerCompletion: async function(paymentId, txid) {
+        msg.textContent = "الدفع تم، بنأكد من السيرفر...";
+        await postJson("/api/complete", { paymentId: paymentId, txid: txid });
+        msg.textContent = "مبروك، الدفعة اكتملت ✅ TXID: " + txid;
       },
       onCancel: function(paymentId) {
         msg.textContent = "انت لغيت الدفع";
