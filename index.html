@@ -3,35 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nubian Nile Guesthouse</title>
+<title>BNB Nubian Guesthouses</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#fff8ec;color:#2b2118;font-size:20px;line-height:1.6}
-header{background:#6f2dbd;color:white;text-align:center;padding:48px 20px}
-h1{font-size:42px;margin:0 0 12px}
-main{max-width:900px;margin:auto;padding:24px}
-.card{background:white;border-radius:20px;padding:20px;margin:24px 0;box-shadow:0 4px 20px rgba(0,0,0,.12)}
-.card img{width:100%;border-radius:16px}
-button{background:#ffb703;border:0;border-radius:999px;padding:16px 28px;font-size:22px;font-weight:bold}
+body{font-family:Arial,sans-serif;text-align:center;padding:20px;background:#f7f3ec}
+.card{background:#fff;border-radius:16px;padding:20px;margin:16px auto;max-width:420px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+button{background:#7b2d8b;color:#fff;border:0;border-radius:10px;padding:14px 20px;font-size:16px;width:100%;margin-top:12px}
+#status{margin-top:14px;font-weight:bold}
 </style>
 </head>
 <body>
-<header>
-<h1>Nubian Nile Guesthouse</h1>
-<p>Stay by the Nile in Aswan &amp; Edfu</p>
-<button>Book with Pi</button>
-</header>
-<main>
+<h1>BNB Nubian Guesthouses</h1>
+<p>Experience authentic Nubian hospitality in Aswan, Egypt.</p>
+
 <div class="card">
-<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nubian%20village%20Elephantine%20Island.JPG?width=1200">
-<h2>Nile View Rooms</h2>
-<p>Wake up on the Nile in Aswan &amp; Edfu, with tea, dates, and local food.</p>
+<h2>Nubian Room</h2>
+<p>1 Pi / night</p>
+<button id="bookBtn">Book with Pi</button>
+<button id="adBtn">Support us with a Pi Ad</button>
+<p id="status"></p>
 </div>
-<div class="card">
-<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Elephantine%2002.JPG?width=1200">
-<h2>Local Tours</h2>
-<p>Philae Temple • Nubian Village • Felucca Ride • Abu Simbel</p>
-</div>
-</main>
-<script src="pi-ads.js"></script>
-</body>
-</html>
+
+<script>
+Pi.init({ version: "2.0", sandbox: true });
+
+const statusEl = document.getElementById("status");
+let user = null;
+
+async function connectPi() {
+  if
