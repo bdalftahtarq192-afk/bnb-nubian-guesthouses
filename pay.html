@@ -17,7 +17,7 @@ button{background:#6b3fa0;color:#fff;border:0;padding:16px 28px;font-size:20px;b
 <button id="pay">ادفع دلوقتي</button>
 <div id="msg"></div>
 <script>
-Pi.init({ version: "2.0", sandbox: true });
+Pi.init({ version: "2.0", sandbox: false });
 const msg = document.getElementById("msg");
 document.getElementById("pay").onclick = async () => {
   try {
@@ -45,4 +45,9 @@ document.getElementById("pay").onclick = async () => {
       }
     });
   } catch (e) {
-    msg.textContent = "
+    msg.textContent = "حصل خطأ: " + e.message;
+  }
+};
+</script>
+</body>
+</html>
