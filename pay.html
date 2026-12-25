@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BNB Nubian Guesthouses</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:sans-serif;text-align:center;padding:40px 20px;background:#fff8ec}
+button{background:#6b3fa0;color:#fff;border:0;padding:16px 32px;font-size:20px;border-radius:12px}
+#msg{margin-top:20px;font-size:18px}
+</style>
+</head>
+<body>
+<h1>BNB Nubian Guesthouses</h1>
+<p>ادفع 0.01 Pi</p>
+<button id="pay">ادفع دلوقتي</button>
+<div id="msg">جاري تسجيل الدخول...</div>
+<script>
+Pi.init({version:"2.0", sandbox:false});
+let user=null;
+const msg=document.getElementById("msg");
+async function onIncomplete(payment){
+  await fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({paymentId:payment.identifier,txid:payment.transaction.txid})});
+}
+Pi.authenticate(["username","payments"],onIncomplete)
+.then(u=>{user=u;msg.textContent="أهلًا "+u.user.username;})
+.catch(e=>{msg.textContent="افتح الصفحة من Pi Browser";});
+document.getElementById("pay").onclick=()=>{
+  if(!user){msg.textContent="استنى تسجيل الدخول يخلص";return;}
+  Pi.createPayment({
+    amount:0.01,
+    memo:"BNB Nubian Guesthouses payment",
+    metadata:{type:"booking"}
+  },{
+    onReadyForServerApproval:async(id)=>{
+      msg.textContent="جاري التأكيد...";
+      await fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({paymentId:id})});
+    },
+    onReadyForServerCompletion:async(id,txid)=>{
+      await fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({paymentId:id,txid:txid})});
+      msg.textContent="مبروك، الدفع نجح ✅";
+    },
+    onCancel:()=>{msg.textContent="اتلغى الدفع";},
+    onError:(e)=>{msg.textContent="حصلت مشكلة، جرب تاني";}
+  });
+};
+</script>
+</body>
+</html>
