@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     if (!uid) {
       return res.status(400).json({ error: "Missing uid" });
     }
-    const pi = new PiNetwork(process.env.PI_API_KEY, process.env.WALLET_PRIVATE_SEED);
+    const pi = new PiNetwork(process.env.PI_API_KEY, process.env.APP_WALLET_SEED);
     const paymentData = {
       amount: Number(amount) || 0.01,
       memo: "BNB Nubian test reward",
