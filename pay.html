@@ -17,7 +17,7 @@ button{background:#6b3fa0;color:#fff;border:0;padding:14px 28px;border-radius:10
 <button id="pay">ادفع دلوقتي</button>
 <div id="msg"></div>
 <script>
-Pi.init({ version: "2.0", sandbox: false });
+Pi.init({ version: "2.0", sandbox: true });
 const msg = document.getElementById("msg");
 async function postJson(url, data) {
   const r = await fetch(url, {
@@ -30,39 +30,33 @@ async function postJson(url, data) {
 document.getElementById("pay").onclick = async () => {
   try {
     msg.textContent = "جاري تسجيل الدخول...";
-    const auth = await Pi.authenticate(["username", "payments"], async function(payment) {
-      msg.textContent = "في دفعة قديمة مش مكتملة، بنكملها...";
-      if (payment.transaction && payment.transaction.txid) {
-        await postJson("/api/complete", { paymentId: payment.identifier, txid: payment.transaction.txid });
-      } else {
-        await postJson("/api/approve", { paymentId: payment.identifier });
-      }
+    const auth = await Pi.authenticate(["username", "payments"], function(payment) {
+      msg.textContent = "دفعة غير مكتملة: " + payment.identifier;
     });
-    msg.textContent = "أهلًا " + auth.user.username;
+    msg.textContent = "أهلا " + auth.user.username + "، جاري إنشاء الدفعة...";
     Pi.createPayment({
       amount: 0.01,
-      memo: "BNB Nubian Guesthouses test payment",
-      metadata: { orderId: "test-" + Date.now() }
+      memo: "BNB Nubian Testnet booking test",
+      metadata: { orderId: Date.now() }
     }, {
       onReadyForServerApproval: async function(paymentId) {
-        msg.textContent = "وصلنا لمرحلة الموافقة، بنوافق من السيرفر...";
-        await postJson("/api/approve", { paymentId: paymentId });
-        msg.textContent = "تمت الموافقة، كمل الدفع في المحفظة";
+        msg.textContent = "جاري الموافقة...";
+        await postJson("/api/approve", { paymentId });
       },
       onReadyForServerCompletion: async function(paymentId, txid) {
-        msg.textContent = "الدفع تم، بنأكد من السيرفر...";
-        await postJson("/api/complete", { paymentId: paymentId, txid: txid });
-        msg.textContent = "مبروك، الدفعة اكتملت ✅ TXID: " + txid;
+        msg.textContent = "جاري الإتمام...";
+        await postJson("/api/complete", { paymentId, txid });
+        msg.textContent = "تم الدفع بنجاح ✅";
       },
       onCancel: function(paymentId) {
-        msg.textContent = "انت لغيت الدفع";
+        msg.textContent = "اتلغت الدفعة";
       },
       onError: function(error, payment) {
-        msg.textContent = "حصل خطأ: " + error.message;
+        msg.textContent = "خطأ: " + error.message;
       }
     });
   } catch (e) {
-    msg.textContent = "حصل خطأ: " + e.message;
+    msg.textContent = "خطأ: " + e.message;
   }
 };
 </script>
