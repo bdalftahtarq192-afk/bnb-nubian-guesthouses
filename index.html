@@ -2,36 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nubian Nile Guesthouse</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BNB Nubian</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#fff8ec;color:#2b2118;font-size:20px;line-height:1.6}
-header{background:#6f2dbd;color:white;text-align:center;padding:48px 20px}
-h1{font-size:42px;margin:0 0 12px}
-main{max-width:900px;margin:auto;padding:24px}
-.card{background:white;border-radius:20px;padding:20px;margin:24px 0;box-shadow:0 4px 20px rgba(0,0,0,.12)}
-.card img{width:100%;border-radius:16px}
-button{background:#ffb703;border:0;border-radius:999px;padding:16px 28px;font-size:22px;font-weight:bold}
+body{font-family:Arial;margin:0;background:#faf7f2;color:#222}
+header{background:#6b3fa0;color:#fff;padding:24px;text-align:center}
+main{padding:20px;max-width:700px;margin:auto}
+.room{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+button{background:#6b3fa0;color:#fff;border:0;padding:12px 24px;border-radius:10px;font-size:16px}
 </style>
 </head>
 <body>
 <header>
-<h1>Nubian Nile Guesthouse</h1>
-<p>Stay by the Nile in Aswan &amp; Edfu</p>
-<button>Book with Pi</button>
+<h1>BNB Nubian</h1>
+<p>Book your stay with Pi</p>
 </header>
 <main>
-<div class="card">
-<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nubian%20village%20Elephantine%20Island.JPG?width=1200">
-<h2>Nile View Rooms</h2>
-<p>Wake up on the Nile in Aswan &amp; Edfu, with tea, dates, and local food.</p>
-</div>
-<div class="card">
-<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Elephantine%2002.JPG?width=1200">
-<h2>Local Tours</h2>
-<p>Philae Temple • Nubian Village • Felucca Ride • Abu Simbel</p>
+<div class="room">
+<h2>Nile View Room</h2>
+<p>0.01 Pi / night (Testnet)</p>
+<button onclick="location.href='pay.html'">Book with Pi</button>
 </div>
 </main>
-<script src="pi-ads.js"></script>
+<script>
+Pi.init({ version: "2.0", sandbox: true });
+</script>
 </body>
 </html>
