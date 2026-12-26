@@ -1,4 +1,6 @@
-import PiNetwork from "pi-backend";
+import PiNetworkModule from "pi-backend";
+
+const PiNetwork = PiNetworkModule.default || PiNetworkModule;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
