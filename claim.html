@@ -13,7 +13,7 @@ document.getElementById("b").onclick = async () => {
   const o = document.getElementById("o");
   o.textContent = "جارٍ...";
   try {
-    const auth = await Pi.authenticate(["username"], () => {});
+    const auth = await Pi.authenticate(["username", "wallet_address"], () => {});
     const r = await fetch("/api/a2u", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
