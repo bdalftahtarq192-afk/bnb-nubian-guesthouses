@@ -1,26 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<title>BNB Test Reward</title></head>
+<title>BNB Test Reward</title>
+</head>
 <body style="font-family:sans-serif;text-align:center;padding:40px">
+
 <h2>🎁 مكافأة BNB</h2>
-<button id="b" style="font-size:22px;padding:16px 32px">استلم 0.01 Test-Pi</button>
-<pre id="o" style="white-space:pre-wrap"></pre>
+
+<button id="b" style="font-size:22px;padding:16px 32px">
+استلم 0.01 Test-Pi
+</button>
+
+<div id="o" style="margin-top:30px;font-size:30px;font-weight:bold"></div>
+
 <script>
 Pi.init({ version: "2.0", sandbox: true });
+
 document.getElementById("b").onclick = async () => {
+  const btn = document.getElementById("b");
   const o = document.getElementById("o");
-  o.textContent = "جارٍ...";
+
+  btn.disabled = true;
+  o.textContent = "جاري الدفع...";
+
   try {
-    const auth = await Pi.authenticate(["username", "wallet_address"], () => {});
+    const auth = await Pi.authenticate(
+      ["username", "wallet_address"],
+      () => {}
+    );
+
     const r = await fetch("/api/a2u", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ uid: auth.user.uid, amount: 0.01 })
+      body: JSON.stringify({
+        uid: auth.user.uid,
+        amount: 0.01
+      })
     });
-    o.textContent = JSON.stringify(await r.json(), null, 2);
-  } catch (e) { o.textContent = String(e); }
+
+    const data = await r.json();
+
+    if (data.ok) {
+      o.textContent = "تم الدفع ✅";
+    } else {
+      o.textContent = "حصلت مشكلة، جرّب تاني";
+      btn.disabled = false;
+    }
+
+  } catch (e) {
+    o.textContent = "حصلت مشكلة، جرّب تاني";
+    btn.disabled = false;
+  }
 };
 </script>
-</body></html>
+
+</body>
+</html>
