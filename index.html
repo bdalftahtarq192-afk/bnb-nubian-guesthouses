@@ -10,7 +10,7 @@ header{background:#0b6e7f;color:#fff;padding:30px;text-align:center}
 .notice{background:#fff3cd;border:3px solid #b26a00;border-radius:16px;padding:20px;margin-bottom:18px;font-size:21px;font-weight:bold;text-align:center}
 main{padding:20px;max-width:700px;margin:auto}
 .card{background:#fff;border-radius:16px;padding:20px;margin-bottom:18px}
-button{background:#0b6e7f;color:#fff;border:0;padding:14px;border-radius:12px;font-size:19px;width:100%}
+button{background:#0b6e7f;color:#fff;border:0;padding:14px;border-radius:12px;font-size:19px;width:100%;margin-bottom:12px}
 .price{font-size:22px;font-weight:bold;color:#b26a00}
 #status{text-align:center;font-weight:bold;color:#0b6e7f}
 footer{text-align:center;padding:20px;font-size:14px;color:#666}
@@ -18,18 +18,19 @@ a{color:#0b6e7f}
 </style></head><body>
 <header><h1>BNB Nubian</h1><p>بيت ضيافة نوبي في أسوان - Testnet</p></header>
 <main>
-<div class="notice">تنبيه مهم<br>BNB Nubian تطبيق يعمل داخل منظومة Pi Network فقط، وليس تابعا لمنصة Binance، ولا علاقة له بالتداول أو العملات الرقمية الأخرى.</div>
+<div class="notice">تنبيه مهم<br>الدفع بعملة Pi فقط داخل Pi Network.<br>BNB Nubian ليس تابعا لمنصة Binance، ولا علاقة له بالتداول أو العملات الرقمية الأخرى أو الدفع النقدي.</div>
 <button onclick="login()">تسجيل الدخول بـ Pi</button>
-<p id="status">سجل دخولك أو اختر الخدمة واضغط زر الدفع</p>
-<div class="card"><h2>غرفة ليلة واحدة</h2><p>لشخصين مع إفطار نوبي.</p><p class="price">0.01 Test Pi</p><button onclick="pay(0.01,'Room one night')">احجز وادفع</button></div>
-<div class="card"><h2>غرفة ليلتين</h2><p>لشخصين مع إفطار كل صباح.</p><p class="price">0.02 Test Pi</p><button onclick="pay(0.02,'Room two nights')">احجز وادفع</button></div>
-<div class="card"><h2>جولة نيلية</h2><p>جولة بالقارب حول الجزر النوبية.</p><p class="price">0.03 Test Pi</p><button onclick="pay(0.03,'Nile tour')">احجز وادفع</button></div>
-<div class="card" id="privacy"><h2>سياسة الخصوصية</h2><p>نستخدم اسم مستخدم Pi فقط لإتمام الحجز والدفع داخل Pi Network، ولا نشارك بياناتك مع Binance أو أي منصة تداول أو طرف ثالث.</p></div>
-<div class="card" id="terms"><h2>الشروط والأحكام</h2><p>هذه نسخة تجريبية على Testnet بعملات تجريبية، وليست حجزا حقيقيا. الحجز الحقيقي يبدأ مع إطلاق Mainnet.</p></div>
+<button onclick="myBookings()">حجوزاتي</button>
+<p id="status">سجل دخولك أو اختر الخدمة واضغط ادفع بـ Pi واحجز</p>
+<div class="card"><h2>غرفة ليلة واحدة</h2><p>لشخصين مع إفطار نوبي.</p><p class="price">0.01 Test Pi</p><button onclick="pay(0.01,'Room one night')">ادفع بـ Pi واحجز</button></div>
+<div class="card"><h2>غرفة ليلتين</h2><p>لشخصين مع إفطار كل صباح.</p><p class="price">0.02 Test Pi</p><button onclick="pay(0.02,'Room two nights')">ادفع بـ Pi واحجز</button></div>
+<div class="card"><h2>جولة نيلية</h2><p>جولة بالقارب حول الجزر النوبية.</p><p class="price">0.03 Test Pi</p><button onclick="pay(0.03,'Nile tour')">ادفع بـ Pi واحجز</button></div>
+<div class="card" id="privacy"><h2>سياسة الخصوصية</h2><p>نستخدم اسم مستخدم Pi فقط لإتمام الحجز والدفع بعملة Pi داخل Pi Network، ولا نشارك بياناتك مع Binance أو أي منصة تداول أو طرف ثالث.</p></div>
+<div class="card" id="terms"><h2>الشروط والأحكام</h2><p>الدفع بعملة Pi فقط. هذه نسخة تجريبية على Testnet بعملات تجريبية، وليست حجزا حقيقيا. الحجز الحقيقي يبدأ مع إطلاق Mainnet.</p></div>
 </main>
 <footer>
 <p><a href="#privacy">سياسة الخصوصية</a> | <a href="#terms">الشروط والأحكام</a></p>
-<p>BNB Nubian يعمل داخل Pi Network فقط، وليس تابعا لمنصة Binance.</p>
+<p>الدفع بعملة Pi فقط. BNB Nubian يعمل داخل Pi Network وليس تابعا لمنصة Binance.</p>
 <p>© 2026 BNB Nubian - Aswan, Egypt</p>
 </footer>
 <script>
@@ -39,13 +40,16 @@ async function login(){try{
 const u=await Pi.authenticate(["username"],function(p){});
 s.textContent="مرحبا "+u.user.username;
 }catch(e){s.textContent="خطأ: "+e.message;}}
+function myBookings(){
+const b=localStorage.getItem("booking");
+s.textContent=b?"آخر حجز: "+b:"لا توجد حجوزات بعد";}
 async function pay(a,m){try{
 s.textContent="جاري تسجيل الدخول...";
 const u=await Pi.authenticate(["payments"],function(p){});
 s.textContent="مرحبا "+u.user.username;
 await Pi.createPayment({amount:a,memo:m,metadata:{service:m}},{
 onReadyForServerApproval:async function(id){await fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})});},
-onReadyForServerCompletion:async function(id,t){await fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:t})});s.textContent="تم الدفع بنجاح";},
+onReadyForServerCompletion:async function(id,t){await fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:t})});localStorage.setItem("booking",m+" - "+a+" Pi");s.textContent="تم الدفع بـ Pi بنجاح وتم استلام حجزك";},
 onCancel:function(){s.textContent="تم إلغاء الدفع";},
 onError:function(e){s.textContent="خطأ: "+e.message;}});
 }catch(e){s.textContent="خطأ: "+e.message;}}
