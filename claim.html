@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استلام المكافأة</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:Arial;text-align:center;padding:40px 20px;background:#111;color:#fff}
+button{font-size:20px;padding:16px 28px;border:0;border-radius:12px;background:#f5b301}
+#status{margin-top:24px;word-break:break-word;line-height:1.7}
+</style>
+</head>
+<body>
+<h2>مكافأة BNB</h2>
+<button id="claimBtn">استلام 0.01 Pi</button>
+<div id="status">جاهز</div>
+
+<script>
+Pi.init({ version: "2.0", sandbox: false });
+
+const btn = document.getElementById("claimBtn");
+const statusEl = document.getElementById("status");
+
+btn.onclick = async () => {
+  btn.disabled = true;
+  statusEl.textContent = "جاري تسجيل الدخول...";
+
+  try {
+    const auth = await Pi.authenticate(
+      ["username", "payments"],
+      (payment) => console.log("Incomplete payment", payment)
+    );
+
+    statusEl.textContent = "أهلًا " + auth.user.username + "، جاري الإرسال...";
+
+    const response = await fetch("/api/a2u", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accessToken: auth.accessToken })
+    });
+
+    const data = await response.json();
+    statusEl.textContent = response.ok
+      ? "تم الإرسال بنجاح ✅ txid: " + data.txid
+      : "حصل خطأ: " + JSON.stringify(data);
+  } catch (error) {
+    statusEl.textContent = "حصل خطأ: " + (error.message || error);
+  } finally {
+    btn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
