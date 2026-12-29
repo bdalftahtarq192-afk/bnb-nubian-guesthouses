@@ -1,19 +1,36 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BNB Nubian | Bed and Breakfast</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BNB Nubian</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
-body{font-family:sans-serif;margin:0;background:#faf3e7;color:#263238;line-height:1.9;font-size:18px}
-header{background:#0b6e7f;color:#fff;padding:34px 20px;text-align:center}
-header h1{margin:0;font-size:36px}
-.badge{display:inline-block;background:#fff;color:#0b6e7f;padding:4px 16px;border-radius:20px;font-weight:bold}
+body{font-family:sans-serif;margin:0;background:#faf3e7;color:#263238;line-height:1.9}
+header{background:#0b6e7f;color:#fff;padding:30px;text-align:center}
 main{padding:20px;max-width:700px;margin:auto}
-.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.card h2{color:#0b6e7f;margin:0 0 8px}
-.notice{background:#fff8e1;border:2px solid #d9a441;border-radius:16px;padding:16px;margin-bottom:18px;font-size:16px}
-button{background:#0b6e7f;color:#fff;border:0;padding:14px 28px;border-radius:12px;font-size:19px;font-weight:bold;width:100%}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:18px}
+button{background:#0b6e7f;color:#fff;border:0;padding:14px;border-radius:12px;font-size:19px;width:100%}
 .price{font-size:22px;font-weight:bold;color:#b26a00}
-#status{text-align:center;font-weight:bold;color:#0b6e7f;
+#status{text-align:center;font-weight:bold;color:#0b6e7f}
+</style></head><body>
+<header><h1>BNB Nubian</h1><p>بيت ضيافة نوبي في أسوان - Testnet</p></header>
+<main>
+<p id="status">اختر الخدمة واضغط زر الدفع</p>
+<div class="card"><h2>غرفة ليلة واحدة</h2><p>لشخصين مع إفطار نوبي.</p><p class="price">0.01 Test Pi</p><button onclick="pay(0.01,'Room one night')">احجز وادفع</button></div>
+<div class="card"><h2>غرفة ليلتين</h2><p>لشخصين مع إفطار كل صباح.</p><p class="price">0.02 Test Pi</p><button onclick="pay(0.02,'Room two nights')">احجز وادفع</button></div>
+<div class="card"><h2>جولة نيلية</h2><p>جولة بالقارب حول الجزر النوبية.</p><p class="price">0.03 Test Pi</p><button onclick="pay(0.03,'Nile tour')">احجز وادفع</button></div>
+</main>
+<script>
+Pi.init({version:"2.0",sandbox:true});
+const s=document.getElementById("status");
+async function pay(a,m){try{
+s.textContent="جاري تسجيل الدخول...";
+const u=await Pi.authenticate(["payments"],function(p){});
+s.textContent="مرحبا "+u.user.username;
+await Pi.createPayment({amount:a,memo:m,metadata:{service:m}},{
+onReadyForServerApproval:async function(id){await fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id})});},
+onReadyForServerCompletion:async function(id,t){await fetch("/api/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:id,txid:t})});s.textContent="تم الدفع بنجاح";},
+onCancel:function(){s.textContent="تم إلغاء الدفع";},
+onError:function(e){s.textContent="خطأ: "+e.message;}});
+}catch(e){s.textContent="خطأ: "+e.message;}}
+</script></body></html>
