@@ -12,17 +12,31 @@ main{padding:20px;max-width:700px;margin:auto}
 button{background:#0b6e7f;color:#fff;border:0;padding:14px;border-radius:12px;font-size:19px;width:100%}
 .price{font-size:22px;font-weight:bold;color:#b26a00}
 #status{text-align:center;font-weight:bold;color:#0b6e7f}
+footer{text-align:center;padding:20px;font-size:14px;color:#666}
+a{color:#0b6e7f}
 </style></head><body>
 <header><h1>BNB Nubian</h1><p>بيت ضيافة نوبي في أسوان - Testnet</p></header>
 <main>
-<p id="status">اختر الخدمة واضغط زر الدفع</p>
+<button onclick="login()">تسجيل الدخول بـ Pi</button>
+<p id="status">سجل دخولك أو اختر الخدمة واضغط زر الدفع</p>
 <div class="card"><h2>غرفة ليلة واحدة</h2><p>لشخصين مع إفطار نوبي.</p><p class="price">0.01 Test Pi</p><button onclick="pay(0.01,'Room one night')">احجز وادفع</button></div>
 <div class="card"><h2>غرفة ليلتين</h2><p>لشخصين مع إفطار كل صباح.</p><p class="price">0.02 Test Pi</p><button onclick="pay(0.02,'Room two nights')">احجز وادفع</button></div>
 <div class="card"><h2>جولة نيلية</h2><p>جولة بالقارب حول الجزر النوبية.</p><p class="price">0.03 Test Pi</p><button onclick="pay(0.03,'Nile tour')">احجز وادفع</button></div>
+<div class="card" id="privacy"><h2>سياسة الخصوصية</h2><p>نستخدم اسم مستخدم Pi فقط لإتمام الحجز والدفع، ولا نشارك بياناتك مع أي طرف ثالث.</p></div>
+<div class="card" id="terms"><h2>الشروط والأحكام</h2><p>هذه نسخة تجريبية على Testnet بعملات تجريبية، وليست حجزا حقيقيا. الحجز الحقيقي يبدأ مع إطلاق Mainnet.</p></div>
 </main>
+<footer>
+<p><a href="#privacy">سياسة الخصوصية</a> | <a href="#terms">الشروط والأحكام</a></p>
+<p>BNB Nubian مشروع مستقل وليس تابعا لـ Pi Network ولا تديره Pi Core Team.</p>
+<p>© 2026 BNB Nubian - Aswan, Egypt</p>
+</footer>
 <script>
 Pi.init({version:"2.0",sandbox:true});
 const s=document.getElementById("status");
+async function login(){try{
+const u=await Pi.authenticate(["username"],function(p){});
+s.textContent="مرحبا "+u.user.username;
+}catch(e){s.textContent="خطأ: "+e.message;}}
 async function pay(a,m){try{
 s.textContent="جاري تسجيل الدخول...";
 const u=await Pi.authenticate(["payments"],function(p){});
